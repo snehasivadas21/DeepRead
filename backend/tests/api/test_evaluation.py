@@ -69,15 +69,26 @@ def test_run_evaluation_saves_result(
 ):
     case = evaluation_setup["case"]
 
-    with patch(
-        "app.services.evaluation_service.hybrid_search_chunks",
-        return_value=[
-            {"chunk": type("Chunk", (), {"id": 101})()},
-            {"chunk": type("Chunk", (), {"id": 999})()},
-        ],
-    ), patch(
-        "app.services.evaluation_service.rerank_chunks",
-        side_effect=lambda query, results, top_k: results[:top_k],
+    with (
+        patch(
+            "app.services.evaluation_service.hybrid_search_chunks",
+            return_value=[
+                {"chunk": type("Chunk", (), {"id": 101, "text": "Chunk 101 content"})()},
+                {"chunk": type("Chunk", (), {"id": 999, "text": "Chunk 999 content"})()},
+            ],
+        ),
+        patch(
+            "app.services.evaluation_service.rerank_chunks",
+            side_effect=lambda query, results, top_k: results[:top_k],
+        ),
+        patch(
+            "app.services.evaluation_service.generate_answer",
+            return_value="Mocked answer.",
+        ),
+        patch(
+            "app.services.evaluation_service.generate_text",
+            return_value='{"answer_relevance": 0.9, "faithfulness": 0.9, "explanation": "Supported"}',
+        ),
     ):
         response = client.post(
             f"/evaluation/run?case_id={case.id}&top_k=5"
@@ -108,12 +119,14 @@ def test_evaluation_history_returns_user_runs(
 ):
     setup = evaluation_setup
 
-    # Create a previous evaluation run
     saved_run = EvaluationRun(
         dataset_id=setup["dataset"].id,
         case_id=setup["case"].id,
         user_id=setup["user"].id,
         question=setup["case"].question,
+        answer="Python is a high-level programming language.",
+        answer_relevance=0.9,
+        faithfulness=0.9,
         top_k=5,
         precision_at_k=0.8,
         recall_at_k=0.6,
@@ -150,11 +163,7 @@ def test_user_cannot_run_evaluation_for_another_users_workspace(
     db_session,
     evaluation_setup,
 ):
-    from app.models.users import User
-    from app.models.workspaces import Workspace
-    from app.models.evaluation import EvaluationDataset, EvaluationCase
 
-    # Create another user's workspace and evaluation case
     other_user = User(
         email="other@example.com",
         user_name="Other User",
@@ -241,6 +250,9 @@ def test_user_cannot_see_another_users_evaluation_history(
         case_id=other_case.id,
         user_id=other_user.id,
         question=other_case.question,
+        answer="Another user's answer.",
+        answer_relevance=1.0,
+        faithfulness=1.0,
         top_k=5,
         precision_at_k=1.0,
         recall_at_k=1.0,
@@ -251,7 +263,6 @@ def test_user_cannot_see_another_users_evaluation_history(
     db_session.add(other_run)
     db_session.flush()
 
-    # The authenticated user should not see the other user's run.
     response = client.get("/evaluation/history")
 
     assert response.status_code == 200

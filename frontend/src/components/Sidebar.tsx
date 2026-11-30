@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiRequest } from "@/services/api";
+import { useAuth } from "@/context/AuthContext";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: "⌂" },
@@ -13,14 +14,19 @@ const navigation = [
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { clearAccessToken } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
 
   async function handleLogout() {
     try {
       await apiRequest("/auth/logout", { method: "POST" });
-    } catch {
+    } catch (error) {
+      console.error("Logout failed:", error)
+    } finally {
+      clearAccessToken();
+      router.push("/login");
+
     }
-    router.push("/login");
   }
 
   return (
@@ -29,7 +35,6 @@ export default function Sidebar() {
         collapsed ? "w-20" : "w-64"
       }`}
     >
-      {/* Logo + collapse toggle */}
       <div className="flex items-center justify-between border-b px-4 py-6">
         <Link href="/" className={collapsed ? "hidden" : "block"}>
           <h1 className="text-2xl font-bold">DeepRead</h1>
@@ -45,7 +50,6 @@ export default function Sidebar() {
         </button>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 space-y-2 p-4">
         {navigation.map((item) => {
           const isActive =
@@ -69,7 +73,6 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* Bottom section */}
       <div className="border-t p-4">
         <button
           onClick={handleLogout}

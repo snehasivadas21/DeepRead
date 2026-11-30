@@ -91,7 +91,6 @@ export default function DashboardPage() {
       <Sidebar />
 
       <main className="flex-1">
-        {/* Header */}
         <header className="flex items-center justify-between border-b bg-white px-8 py-5">
           <div>
             <h2 className="text-2xl font-semibold">
@@ -111,9 +110,7 @@ export default function DashboardPage() {
           </button>
         </header>
 
-        {/* Content */}
         <section className="p-8">
-          {/* Messages */}
           {message && (
             <div className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
               {message}
@@ -126,7 +123,6 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {/* Welcome */}
           <div className="mb-8 rounded-xl border bg-white p-6">
             <h3 className="text-xl font-semibold">
               Welcome to DeepRead 👋
@@ -139,7 +135,6 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          {/* Workspaces */}
           <div>
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold">
@@ -167,7 +162,6 @@ export default function DashboardPage() {
         </section>
       </main>
 
-      {/* Create / Edit Workspace */}
       <WorkspaceModal
         open={showModal}
         workspace={selectedWorkspace}

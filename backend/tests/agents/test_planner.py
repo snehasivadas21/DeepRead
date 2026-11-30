@@ -1,8 +1,31 @@
 from app.agents.planner import PlannerAgent
 from app.agents.retrieval import RetrievalAgent
+import json
 
 
-def test_planner_returns_research_steps():
+def test_planner_returns_research_steps(monkeypatch):
+    fake_llm_response = json.dumps(
+        {
+            "steps" : [
+                {
+                    "step_number": 1,
+                    "question": "What are the clinical benefits of AI in healthcare?"
+                },
+                {
+                    "step_number": 2,
+                    "question": "What are the technical and algorithmic risks of AI in healthcare?",
+                },
+                {
+                    "step_number": 3,
+                    "question": "What are the ethical and regulatory challenges of AI in healthcare?",
+
+                },
+            ]
+        }
+    )
+    monkeypatch.setattr("app.agents.planner.generate_text",
+                        lambda **kwargs: fake_llm_response,)
+    
     planner = PlannerAgent()
 
     result = planner.plan(

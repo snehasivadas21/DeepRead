@@ -66,7 +66,7 @@ def evaluate_retrieval(
 
     
     context = "\n\n".join(
-        f"[Source {index}]\n{item['chunk'].text}"
+        f"[Source {index}]\n{getattr(item['chunk'],'text','') or getattr(item['chunk'],'content','')}"
         for index, item in enumerate(reranked, start=1)
     )
 

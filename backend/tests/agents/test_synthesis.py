@@ -11,6 +11,7 @@ def test_synthesis_agent(monkeypatch):
 
     def fake_generate_text(system_prompt, user_prompt):
         assert "original research question" in user_prompt.lower()
+        assert "what are the risks of ai in healthcare?" in user_prompt.lower()
         assert "privacy risks" in user_prompt.lower()
         assert "security concerns" in user_prompt.lower()
 
@@ -37,6 +38,7 @@ def test_synthesis_agent(monkeypatch):
     result = agent.synthesize(
         question="What are the risks of AI in healthcare?",
         analyses=analyses,
+        evidence=[],
     )
 
     assert result == fake_response

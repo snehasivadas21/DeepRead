@@ -81,7 +81,6 @@ export default function ProfileForm({ profile, updating, onSave }: ProfileFormPr
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      {/* Avatar upload */}
       <div className="flex items-center gap-6">
         <div className="group relative h-24 w-24 shrink-0">
           {profileImage ? (
@@ -132,7 +131,6 @@ export default function ProfileForm({ profile, updating, onSave }: ProfileFormPr
         </div>
       </div>
 
-      {/* Name */}
       <div>
         <label className="mb-2 block text-sm font-medium">Name</label>
         <input
@@ -145,7 +143,6 @@ export default function ProfileForm({ profile, updating, onSave }: ProfileFormPr
         />
       </div>
 
-      {/* Email (read-only) */}
       <div>
         <label className="mb-2 block text-sm font-medium">Email</label>
         <input
@@ -157,7 +154,6 @@ export default function ProfileForm({ profile, updating, onSave }: ProfileFormPr
         <p className="mt-1 text-xs text-gray-500">Email cannot be changed here.</p>
       </div>
 
-      {/* Messages */}
       {message && (
         <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{message}</p>
       )}
@@ -165,7 +161,6 @@ export default function ProfileForm({ profile, updating, onSave }: ProfileFormPr
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>
       )}
 
-      {/* Save */}
       <div className="flex items-center gap-3 border-t pt-6">
         <button
           type="submit"
