@@ -161,7 +161,7 @@ def refresh_access_token(request: Request,response: Response, db: Session = Depe
         raise HTTPException(status_code=403,detail="Account is inactive")
 
     stored_token = (db.query(RefreshToken).filter(RefreshToken.token_hash == hash_refresh_token(refresh_token),
-                                                  RefreshToken.revoked_at.is_(None),).first())
+                                                  RefreshToken.revoked_at.is_(None),).with_for_update().first())
 
     if not stored_token:
         raise HTTPException(status_code=401,detail="Invalid or revoked refresh token",)
@@ -198,29 +198,32 @@ def refresh_access_token(request: Request,response: Response, db: Session = Depe
     return {"access_token": access_token,"refresh_token": "","token_type": "bearer",}
 
 @router.post("/logout")
-def logout_user(request: Request,response: Response,db: Session = Depends(get_db)):
+def logout_user(request: Request, response: Response, db: Session = Depends(get_db)):
     refresh_token = request.cookies.get("refresh_token")
 
-    if not refresh_token:
-        raise HTTPException(status_code=401,detail="Refresh token not found")
-    
-    stored_token = (db.query(RefreshToken).filter(RefreshToken.token_hash == hash_refresh_token(refresh_token),
-                                                  RefreshToken.revoked_at.is_(None),).first())
+    if refresh_token:
+        stored_token = (
+            db.query(RefreshToken)
+            .filter(
+                RefreshToken.token_hash == hash_refresh_token(refresh_token),
+                RefreshToken.revoked_at.is_(None),
+            )
+            .first()
+        )
 
-    if not stored_token:
-        raise HTTPException(status_code=401,detail="Invalid or already refresh token")
-    
-    stored_token.revoked_at = datetime.now(timezone.utc)
-    db.commit()
+        if stored_token:
+            stored_token.revoked_at = datetime.now(timezone.utc)
+            db.commit()
 
     response.delete_cookie(
         key="refresh_token",
         httponly=True,
         secure=False,
         samesite="lax",
+        path="/",
     )
 
-    return {"message":"Logged out successfully"}
+    return {"message": "Logged out successfully"}
 
 @router.post("/forgot-password")
 def forgot_password(email: str,db: Session = Depends(get_db)):

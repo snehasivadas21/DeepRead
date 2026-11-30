@@ -1,21 +1,38 @@
 from app.models.research import ResearchTask
 from app.models.research_step import ResearchStep
 from app.models.research_evidence import ResearchEvidence
+from app.models.users import User
+from app.models.workspaces import Workspace
 from app.services.research_analysis import analyze_research_step
 
 
 def test_analyze_research_step(db_session, monkeypatch):
-    # Arrange: create a research task
+    user = User(
+        email="research-test@example.com",
+        user_name="Research Tester",
+        password_hash="test-password-hash",
+        is_active=True,
+        email_verified=True,
+    )
+    db_session.add(user)
+    db_session.flush()
+
+    workspace = Workspace(
+        user_id = user.id,
+        name = 'Test Workspace',
+    )
+    db_session.add(workspace)
+    db_session.flush()
+
     task = ResearchTask(
-        user_id=1,
-        workspace_id=1,
+        user_id=user.id,
+        workspace_id=workspace.id,
         query="Privacy risks of AI in healthcare",
         status="researching",
     )
     db_session.add(task)
     db_session.flush()
 
-    # Create a research step
     step = ResearchStep(
         research_task_id=task.id,
         step_number=1,
@@ -25,7 +42,6 @@ def test_analyze_research_step(db_session, monkeypatch):
     db_session.add(step)
     db_session.flush()
 
-    # Create supporting evidence
     evidence = ResearchEvidence(
         research_task_id=task.id,
         step_id=step.id,
@@ -38,7 +54,6 @@ def test_analyze_research_step(db_session, monkeypatch):
     db_session.add(evidence)
     db_session.flush()
 
-    # Mock the LLM-facing agent
     def fake_analyze(self, question, evidence):
         assert question == "What are the privacy risks?"
         assert len(evidence.results) == 1
@@ -50,13 +65,11 @@ def test_analyze_research_step(db_session, monkeypatch):
         fake_analyze,
     )
 
-    # Act
     result = analyze_research_step(
         db=db_session,
         research_step=step,
     )
 
-    # Assert
     assert result == (
         "The evidence identifies patient-data exposure as a privacy risk."
     )

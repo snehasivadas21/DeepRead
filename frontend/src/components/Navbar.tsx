@@ -17,7 +17,6 @@ export default function Navbar() {
     <nav className="border-b bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
 
-        {/* Logo */}
         <Link
           href="/"
           className="text-2xl font-bold"
@@ -25,7 +24,6 @@ export default function Navbar() {
           DeepRead
         </Link>
 
-        {/* Navigation */}
         <div className="flex items-center gap-8">
 
           <div className="hidden items-center gap-8 md:flex">

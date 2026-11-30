@@ -7,7 +7,6 @@ export default function Footer() {
 
         <div className="grid gap-8 md:grid-cols-3">
 
-          {/* Brand */}
           <div>
             <h2 className="text-xl font-bold">
               DeepRead
@@ -19,7 +18,6 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Product */}
           <div>
             <h3 className="font-semibold">
               Product
@@ -40,7 +38,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Account */}
           <div>
             <h3 className="font-semibold">
               Account

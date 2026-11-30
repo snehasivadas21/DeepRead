@@ -166,9 +166,15 @@ export default function EvaluationPanel({
     }
   }
 
-  const workspaceHistory = history.filter(
-    (run) => datasets.some((dataset) => dataset.id === run.dataset_id),
+ const workspaceHistory = history.filter((run) =>
+    datasets.some(
+      (dataset) => Number(dataset.id) === Number(run.dataset_id),
+    ),
   );
+
+  console.log("Datasets:", datasets);
+  console.log("History:", history);
+  console.log("Workspace history:", workspaceHistory);
 
   return (
     <div className="space-y-6">
